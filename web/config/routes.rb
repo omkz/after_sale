@@ -12,6 +12,29 @@ Rails.application.routes.draw do
         get :count
       end
     end
+
+    # Upsell Offers Management
+    resources :upsell_offers do
+      member do
+        patch :toggle_active
+      end
+    end
+
+    # Analytics
+    get 'analytics/dashboard', to: 'analytics#dashboard'
+    get 'analytics/offer/:id', to: 'analytics#offer_performance'
+    get 'analytics/timeline', to: 'analytics#timeline'
+
+    # App Settings
+    resource :app_settings, only: [:show, :update]
+
+    # Public Checkout API (for extension)
+    namespace :checkout do
+      post 'get_offers'
+      post 'track_view'
+      post 'process_upsell'
+    end
+
     namespace :webhooks do
       post "/app_uninstalled", to: "app_uninstalled#receive"
       post "/app_scopes_update", to: "app_scopes_update#receive"
@@ -30,3 +53,4 @@ Rails.application.routes.draw do
   # Any other routes will just render the react app
   match "*path" => "home#index", via: [:get, :post]
 end
+
